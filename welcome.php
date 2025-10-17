@@ -1,12 +1,12 @@
 <?php
-// Start the session to access session variables
 session_start();
 
-// Check if the user is logged in. If not, redirect to the login page.
+// Prevent any one to just type welcome.php in the browser address bar (http://localhost/Lab4_DB/welcome.php)
 if (!isset($_SESSION['name'])) {
     header('location: login.php');
     exit();
 }
+
 ?>
 <html>
 <head>

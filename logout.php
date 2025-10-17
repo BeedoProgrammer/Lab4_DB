@@ -1,14 +1,13 @@
 <?php
-// Start the session
 session_start();
 
-// Unset all of the session variables
+// $_SESSION is the special PHP variable that holds all the session data in an array
+// I load it with an empty array to clear all session variable
+// array() creates a brand new empty array and I am assigning it to $_SESSION variable
 $_SESSION = array();
 
-// Destroy the session
 session_destroy();
 
-// Redirect to the login page
 header("location: login.php");
 exit;
 ?>

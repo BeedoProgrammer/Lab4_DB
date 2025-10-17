@@ -1,20 +1,17 @@
 <?php
-// Always start the session at the top
 session_start();
-// Include the database connection file
 require_once 'connection.php';
 
-// Array to hold any validation errors
 $errors = [];
 
-// Check if the form has been submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = $_POST['name'];
     $email = $_POST['email'];
     $pwd = $_POST['pwd'];
     $confirm_pwd = $_POST['confirm_pwd'];
 
-    // --- Server-Side Validation ---
+    // We validated at html but user can turn off javascript on his browser. So we added extra layer of security in php code
+    // We validated at html using javascript because its faster and better user experience
     if (empty($name) || empty($email) || empty($pwd) || empty($confirm_pwd)) {
         $errors[] = "All fields are required.";
     }
@@ -25,7 +22,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $errors[] = "Passwords do not match.";
     }
 
-    // Check if the email already exists in the database
     $stmt = $conn->prepare("SELECT user_id FROM users WHERE email = ?");
     $stmt->bind_param("s", $email);
     $stmt->execute();
@@ -35,31 +31,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     $stmt->close();
 
-    // If there are no validation errors, proceed with registration
     if (empty($errors)) {
-        // --- BONUS: Using MD5 for password hashing ---
-        // WARNING: MD5 is not secure for real websites. This is for academic/learning purposes only.
+
         $hashed_password = md5($pwd);
 
-        // Prepare a statement to insert the new user, preventing SQL injection
         $stmt = $conn->prepare("INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
         $stmt->bind_param("sss", $name, $email, $hashed_password);
         
         if ($stmt->execute()) {
-            // Registration successful! Redirect to the login page with a success message.
             header("location: login.php?status=success");
-            exit(); // Stop script execution after redirect
+            exit();
         } else {
             $errors[] = "Error: Could not register. Please try again later.";
         }
         $stmt->close();
     }
 }
+
 ?>
 <html>
 <head>
     <title>Registration Page</title>
-    <!-- BONUS: CSS Styling for the form (matches login.php) -->
     <style type="text/css">
         body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh;}
         .container { width: 100%; max-width: 400px; padding: 20px; background: #fff; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
@@ -72,7 +64,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         .error-list { color: #d9534f; list-style: none; padding: 0; margin-bottom: 15px; text-align: left; }
         .form-link { text-align: center; margin-top: 15px; }
     </style>
-    <!-- BONUS: Client-side JavaScript Validation -->
     <script>
         function validateForm() {
             const name = document.forms["regForm"]["name"].value;

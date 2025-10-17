@@ -1,47 +1,45 @@
 <?php
-// Always start the session at the top
+// Connect to the database and start the session
 session_start();
-// Include the database connection file
 require_once 'connection.php';
 
-// Variable to hold any login error messages
 $error_message = '';
 
-// Check if the form has been submitted
+// Check if user clicked the submit button\
+// isset checks if a variable is set and is not null
 if (isset($_POST['submit'])) {
     $email = $_POST['email'];
     $pwd = $_POST['pwd'];
 
-    // Prepare a statement to prevent SQL injection
+    // ? is like a placeholder for the email parameter to prevent SQL injection(Database treat it as plain data not as a command)
     $stmt = $conn->prepare("SELECT user_id, name, password FROM users WHERE email = ?");
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
 
-    // Check if a user with that email exists (should be exactly one)
+    // Check if a user with that email exists
     if ($result->num_rows == 1) {
         $user = $result->fetch_assoc();
         
-        // --- BONUS: Verifying the MD5 hashed password ---
-        // This checks if the submitted password, once hashed with MD5, matches the one in the database.
         if (md5($pwd) == $user['password']) {
-            // Passwords match! Create the session for the user.
+
+            // $_SESSION to store user information when moving from one page to another
             $_SESSION['user_id'] = $user['user_id'];
             $_SESSION['name'] = $user['name'];
-            // Redirect to the welcome page
+            
             header('location: welcome.php');
-            exit(); // Stop script execution after redirect
+            exit();
         }
     }
     
-    // If the script reaches here, the login failed
     $error_message = 'Invalid email or password.';
 }
+
 ?>
 <html>
 <head>
     <title>Login Page</title>
-    <!-- BONUS: CSS Styling for the form -->
+
     <style type="text/css">
         body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh;}
         .container { width: 100%; max-width: 400px; padding: 20px; background: #fff; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
@@ -55,16 +53,17 @@ if (isset($_POST['submit'])) {
         .success { color: #5cb85c; text-align: center; margin-bottom: 15px; }
         .form-link { text-align: center; margin-top: 15px; }
     </style>
-    <!-- BONUS: Client-side JavaScript Validation -->
+
     <script>
+        // Validate before sending to php
         function validateForm() {
             const email = document.forms["loginForm"]["email"].value;
             const pwd = document.forms["loginForm"]["pwd"].value;
             if (email === "" || pwd === "") {
                 alert("Both email and password must be filled out.");
-                return false; // Prevents the form from submitting
+                return false;
             }
-            return true; // Allows the form to submit
+            return true;
         }
     </script>
 </head>
@@ -72,18 +71,21 @@ if (isset($_POST['submit'])) {
 <div class="container">
     <h1>Login</h1>
     
-    <?php // Show a success message if redirected from registration
+    <!-- This block called magic tags used to hide logic if user tries to open source code page -->
+    <?php
     if (isset($_GET['status']) && $_GET['status'] == 'success'): ?>
         <p class="success">Registration successful! Please log in.</p>
     <?php endif; ?>
     
-    <?php // Show an error message if login fails
+    <?php
     if (!empty($error_message)): ?>
         <p class="error"><?php echo htmlspecialchars($error_message); ?></p>
     <?php endif; ?>
 
+    <!-- form is the thing that connect php and html  -->
     <form name="loginForm" action="login.php" method="post" onsubmit="return validateForm()">
         <table align="center">
+            <!-- type email make it validate email format. And password type make the password hides the characters  -->
             <tr><td>Email:</td><td><input type="email" name="email" required /></td></tr>
             <tr><td>Password:</td><td><input type="password" name="pwd" required /></td></tr>
             <tr><td colspan="2"><input type="submit" name="submit" value="Login" /></td></tr>
